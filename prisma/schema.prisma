@@ -1,0 +1,134 @@
+// Projet 7 - Système de rendez-vous et de file d'attente pour une clinique
+// Base : SQLite (changer le provider en "postgresql" plus tard si besoin)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Enums ----------
+
+enum Role {
+  RECEPTIONIST
+  DOCTOR
+}
+
+enum AppointmentStatus {
+  SCHEDULED // rendez-vous pris
+  CANCELLED // annulé (le créneau redevient libre)
+  COMPLETED // consultation terminée
+}
+
+enum QueueStatus {
+  WAITING         // en attente
+  IN_CONSULTATION // en consultation
+  DONE            // terminé
+  ABSENT          // absent
+}
+
+// ---------- Utilisateurs et médecins ----------
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String // jamais le mot de passe en clair (bcrypt/argon2)
+  name         String
+  role         Role
+  createdAt    DateTime @default(now())
+
+  // Un utilisateur de rôle DOCTOR est lié à une fiche médecin
+  doctor Doctor?
+}
+
+model Doctor {
+  id           Int    @id @default(autoincrement())
+  name         String
+  specialty    String
+  slotMinutes  Int    @default(30) // durée d'un créneau en minutes
+
+  userId Int? @unique
+  user   User? @relation(fields: [userId], references: [id])
+
+  workingHours WorkingHours[]
+  appointments Appointment[]
+  queueEntries QueueEntry[]
+}
+
+// Heures de consultation d'un médecin pour un jour de la semaine.
+// Plusieurs lignes par jour possibles (ex: 08:00-12:00 puis 14:00-17:00).
+model WorkingHours {
+  id        Int    @id @default(autoincrement())
+  doctorId  Int
+  dayOfWeek Int // 0 = dimanche ... 6 = samedi
+  startTime String // format "HH:mm", ex: "08:00"
+  endTime   String // format "HH:mm", ex: "12:00"
+
+  doctor Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@index([doctorId, dayOfWeek])
+}
+
+// ---------- Patients et rendez-vous ----------
+
+// Données FICTIVES uniquement (règle du projet)
+model Patient {
+  id        Int      @id @default(autoincrement())
+  fullName  String
+  phone     String // format international, ex: "237600000000" (fictif)
+  createdAt DateTime @default(now())
+
+  appointments Appointment[]
+
+  @@index([phone])
+}
+
+model Appointment {
+  id        Int               @id @default(autoincrement())
+  doctorId  Int
+  patientId Int
+  startsAt  DateTime // début du créneau (date + heure)
+  status    AppointmentStatus @default(SCHEDULED)
+  createdAt DateTime          @default(now())
+  cancelledAt DateTime?
+
+  // ANTI-DOUBLE RÉSERVATION :
+  // rempli avec "doctorId|startsAt(ISO)" tant que le rendez-vous est actif,
+  // mis à NULL à l'annulation. Comme @unique accepte plusieurs NULL,
+  // un créneau annulé peut être re-réservé, mais deux rendez-vous actifs
+  // sur le même créneau sont refusés par la base (erreur Prisma P2002).
+  slotKey String? @unique
+
+  doctor  Doctor  @relation(fields: [doctorId], references: [id])
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  queueEntry QueueEntry?
+
+  @@index([doctorId, startsAt])
+  @@index([startsAt]) // pour la liste des rendez-vous du lendemain
+}
+
+// ---------- File d'attente ----------
+
+// Créée au check-in du patient (un seul check-in par rendez-vous)
+model QueueEntry {
+  id            Int         @id @default(autoincrement())
+  appointmentId Int         @unique
+  doctorId      Int // copie du médecin pour filtrer vite sa file
+  queueDate     String // jour de la file, format "YYYY-MM-DD"
+  number        Int // numéro d'arrivée du jour pour ce médecin
+  status        QueueStatus @default(WAITING)
+  checkedInAt   DateTime    @default(now())
+  startedAt     DateTime? // passage en consultation
+  finishedAt    DateTime? // fin de consultation
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  doctor      Doctor      @relation(fields: [doctorId], references: [id])
+
+  // un numéro unique par médecin et par jour
+  @@unique([doctorId, queueDate, number])
+  @@index([doctorId, queueDate, status])
+}
