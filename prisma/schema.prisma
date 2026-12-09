@@ -15,6 +15,7 @@ datasource db {
 enum Role {
   RECEPTIONIST
   DOCTOR
+  PATIENT
 }
 
 enum AppointmentStatus {
@@ -42,6 +43,7 @@ model User {
 
   // Un utilisateur de rôle DOCTOR est lié à une fiche médecin
   doctor Doctor?
+  patient Patient?
 }
 
 model Doctor {
@@ -81,6 +83,9 @@ model Patient {
   phone     String // format international, ex: "237600000000" (fictif)
   createdAt DateTime @default(now())
 
+  userId Int?  @unique
+  user   User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
   appointments Appointment[]
 
   @@index([phone])
@@ -91,9 +96,11 @@ model Appointment {
   doctorId  Int
   patientId Int
   startsAt  DateTime // début du créneau (date + heure)
+  description String? @db.Text
   status    AppointmentStatus @default(SCHEDULED)
   createdAt DateTime          @default(now())
   cancelledAt DateTime?
+  dailyOperationKey String? @unique @db.Char(64)
 
   // ANTI-DOUBLE RÉSERVATION :
   // rempli avec "doctorId|startsAt(ISO)" tant que le rendez-vous est actif,

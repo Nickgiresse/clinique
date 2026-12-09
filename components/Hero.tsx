@@ -14,7 +14,7 @@ const heroData: HeroProps = {
     description: "Votre santé est notre priorité. Découvrez nos spécialités et les soins adaptés à vos besoins.",
     image: "/hero.jpg",
     ctaText: "Get Start",
-    ctaLink: "/signup",
+    ctaLink: "/login",
     aboutText: "À propos",
     aboutLink: "#apropos",
 };

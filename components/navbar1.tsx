@@ -1,6 +1,7 @@
 "use client";
 
 import { Menu } from "lucide-react";
+import Image from "next/image";
 import { cn } from "cn";
 
 import {
@@ -58,8 +59,8 @@ interface Navbar1Props {
 const Navbar1 = ({
   logo = {
     url: "/#accueil",
-    src: "",
-    alt: "logo",
+    src: "/gfam-icone.png",
+    alt: "Logo GFAM",
     title: "GFAM",
   },
   menu = [
@@ -81,9 +82,11 @@ const Navbar1 = ({
           <div className="flex items-center gap-6">
             {/* Logo */}
             <a href={logo.url} className="flex items-center gap-2">
-              <img
+              <Image
                 src={logo.src}
-                className="max-h-8 dark:invert"
+                width={32}
+                height={32}
+                className="size-8 object-contain"
                 alt={logo.alt}
               />
               <span className="text-lg font-semibold tracking-tighter">
@@ -109,9 +112,11 @@ const Navbar1 = ({
           <div className="flex items-center justify-between">
             {/* Logo */}
             <a href={logo.url} className="flex items-center gap-2">
-              <img
+              <Image
                 src={logo.src}
-                className="max-h-8 dark:invert"
+                width={32}
+                height={32}
+                className="size-8 object-contain"
                 alt={logo.alt}
               />
             </a>
@@ -121,9 +126,11 @@ const Navbar1 = ({
                 <SheetHeader>
                   <SheetTitle>
                     <a href={logo.url} className="flex items-center gap-2">
-                      <img
+                      <Image
                         src={logo.src}
-                        className="max-h-8 dark:invert"
+                        width={32}
+                        height={32}
+                        className="size-8 object-contain"
                         alt={logo.alt}
                       />
                     </a>

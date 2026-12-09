@@ -1,8 +1,17 @@
+import { cacheLife } from "next/cache";
+import Image from "next/image";
 import Link from "next/link";
-import { Stethoscope } from "lucide-react";
 import { SERVICES } from "@/data/services";
 
-const Footer2 = () => {
+async function getCopyrightYear() {
+  "use cache";
+  cacheLife("days");
+  return new Date().getFullYear();
+}
+
+const Footer2 = async () => {
+  const copyrightYear = await getCopyrightYear();
+
   return (
     <footer className="mt-auto w-full bg-neutral-950 text-neutral-100">
       <div className="mx-auto max-w-7xl px-6 py-12 md:px-10 md:py-16 lg:px-20">
@@ -13,8 +22,14 @@ const Footer2 = () => {
               className="inline-flex items-center gap-3"
               aria-label="GFAM, accueil"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-500/15 text-teal-300">
-                <Stethoscope aria-hidden="true" className="h-6 w-6" />
+              <span className="relative size-11 overflow-hidden rounded-xl">
+                <Image
+                  src="/gfam-icone.png"
+                  alt=""
+                  fill
+                  sizes="44px"
+                  className="object-contain"
+                />
               </span>
               <span className="text-xl font-semibold tracking-tight">GFAM</span>
             </Link>
@@ -76,7 +91,7 @@ const Footer2 = () => {
         </div>
 
         <div className="mt-10 flex flex-col gap-3 border-t border-white/15 pt-6 text-xs text-neutral-400 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} GFAM. Tous droits réservés.</p>
+          <p>© {copyrightYear} GFAM. Tous droits réservés.</p>
           <p>Votre santé, notre engagement au quotidien.</p>
         </div>
       </div>

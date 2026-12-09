@@ -9,6 +9,10 @@ interface ServiceDetailPageProps {
   params: Promise<{ slug: string }>;
 }
 
+export function generateStaticParams() {
+  return SERVICES.map((service) => ({ slug: service.slug }));
+}
+
 export default async function ServiceDetailPage({
   params,
 }: ServiceDetailPageProps) {
