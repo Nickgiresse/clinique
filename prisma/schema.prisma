@@ -1,12 +1,12 @@
 // Projet 7 - Système de rendez-vous et de file d'attente pour une clinique
-// Base : SQLite (changer le provider en "postgresql" plus tard si besoin)
+// Base de données : PostgreSQL
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
